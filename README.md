@@ -10,7 +10,7 @@ Guia completa per a un ordinador nou, des de la descàrrega fins a tenir l'aplic
 
 | Eina | Versió | Descàrrega | Comprovació |
 |---|---|---|---|
-| .NET SDK | 10 | https://dotnet.microsoft.com/download/dotnet/10.0 | `dotnet --version` |
+| .NET SDK | 10 | https://dotnet.microsoft.com/es-es/download | `dotnet --version` |
 | Node.js (inclou npm) | 22.22.3+ o 24.15+ | https://nodejs.org | `node --version` |
 | Git (opcional) | Qualsevol | https://git-scm.com/downloads | `git --version` |
 
