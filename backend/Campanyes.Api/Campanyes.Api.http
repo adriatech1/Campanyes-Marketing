@@ -1,0 +1,6 @@
+@Campanyes.Api_HostAddress = http://localhost:5210
+
+GET {{Campanyes.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
