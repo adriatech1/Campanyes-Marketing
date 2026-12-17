@@ -1,1 +1,117 @@
-/* You can add global styles to this file, and also import other style files */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+app-root {
+  display: block;
+  max-width: 680px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+h1 { text-align: center; }
+h2 { font-size: 17px; margin: 0; }
+
+.formulari {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 24px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 7%);
+}
+
+.formulari h2, .ample { grid-column: 1 / -1; }
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #475569;
+}
+
+input, select {
+  min-width: 0;
+  padding: 10px 12px;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: normal;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgb(99 102 241 / 15%);
+}
+
+button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #6366f1;
+  color: white;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover { filter: brightness(0.92); }
+button.secundari { background: #e2e8f0; color: #334155; }
+
+.error {
+  margin-top: 16px;
+  padding: 12px;
+  background: #fee2e2;
+  color: #991b1b;
+  border-radius: 8px;
+}
+
+.capcalera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 28px 0 12px;
+}
+
+.campanya {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 16px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 5%);
+}
+
+.info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pressupost { color: #64748b; font-size: 14px; }
+
+.accions { display: flex; gap: 8px; }
+.accions input { width: 110px; }
+
+.estat {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.ESBORRANY { background: #e2e8f0; color: #475569; }
+.ACTIVA { background: #dcfce7; color: #166534; }
+.PAUSADA { background: #fef3c7; color: #92400e; }
+.FINALITZADA { background: #e0e7ff; color: #3730a3; }
+
+.buit { text-align: center; color: #94a3b8; }
