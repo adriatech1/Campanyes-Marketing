@@ -176,15 +176,21 @@ S'ha utilitzat Claude com a assistent durant tot el desenvolupament, treballant 
 
 | Objectiu | Prompt |
 |---|---|
-| Planificació | "hola tengo que hacer esto dame el paso a paso" (amb l'enunciat adjunt) |
-| Metodologia | "mejor vamos paso a paso" |
-| Convencions | "vull el nom de les clases i tot en catala" |
-| Comprensió del codi | "que fa aixo? lock (campanyes) campanyes.Add(campanya);" |
-| Qüestionar una decisió | "que fa aixo? public record PeticioEstat(EstatCampanya Estat);" i a continuació "cal?" |
-| Persistència | "i sql lite?" |
-| Interfície | "fes millor el formulari que es molt lleig" |
-| Revisió de la UI | "el consum surt 121 /123 euros no hauria de ser euros a les dues bandes?" |
-| Verificació de requisits | "es fa aixi? Requisit: Ha de permetre filtrar opcionalment per estat mitjançant query params" |
-| Testing | "es fan aixi els tests unitaris?" |
+| Planificació | "Et paso el context d'una petició del nostre equip de màrqueting: L'equip de màrqueting necessita una API REST per crear, activar i monitoritzar campanyes publicitàries. Cada campanya té un pressupost màxim i un període de validesa. A mesura que la campanya genera interaccions (clics o conversions), el pressupost es va consumint fins que s'esgota o la campanya caduca. Encara no vull que executis ni generis res, simplement enten bé el context i llavors anem pas a pas." |
+
+Memória: A partir d'ara, i durant tot aquest projecte, aplica aquestes dues regles:
+MEMÒRIA DEL PROJECTE: cada vegada que generis i analitzis codi desa-ho a la memòria d'AQUEST PROJECTE, no només en aquesta conversa. Així, si obro una altra conversa dins del projecte, ja tindràs tota la informació.
+AUTOREVISIÓ: abans de lliurar-me qualsevol resultat, revisa un per un tots els requisits que t'he demanat (quantitat d'elements, extensió, estructura, format i estil). Si alguna cosa no es compleix, corregeix-ho abans de respondre'm. 
+
+Àrea	Prompt
+Concurrència	"Al servei s'utilitza lock (campanyes) campanyes.Add(campanya);. Explica'm quin problema resol el lock quan arriben peticions simultànies."
+Disseny de l'API	"Per al PATCH s'ha definit record PeticioEstat(EstatCampanya Estat). És necessari aquest DTO per respectar el contracte { \"estat\": \"ACTIVA\" } de l'enunciat?"
+Persistència	"Les campanyes es guarden en una List en memòria i es perden en reiniciar l'API. Valora passar-ho a SQLite i què implicaria."
+Regles de negoci	"En quines condicions ha de passar una campanya a FINALITZADA? Revisa què fa la implementació actual."
+Compliment de requisits	"L'enunciat exigeix filtrar opcionalment per estat amb query params (GET /campaigns?estat=ACTIVA). Verifica que controlador, servei i frontend ho compleixen."
+Testing	"Necessito tests executables dins del projecte que cobreixin les regles de negoci. Explica'm també si, fent servir SQLite, es poden considerar unitaris."
+Control de versions	"Vull versionar la integració amb SQLite. Què s'ha de pujar al repositori i què s'ha d'excloure?"
+UX	"El pressupost es mostra com 121 / 123 €. Per evitar ambigüitat, l'import consumit i el total haurien de portar tots dos la unitat."
+Entorn net	"Revisa el repositori assumint que l'avaluador el clonarà en un ordinador nou: dependències, ports, tests i documentació."
 
 Els errors de compilació es van resoldre compartint la sortida del terminal amb l'assistent i aplicant les correccions de manera incremental.
