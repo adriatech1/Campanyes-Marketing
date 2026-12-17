@@ -38,6 +38,8 @@ public class CampanyesController(ServeiCampanyes servei) : ControllerBase
 
     public record PeticioEstat(EstatCampanya Estat);
 
+    public record PeticioConsum(decimal Import);
+
     [HttpPost("{id}/consume")]
     public ActionResult<Campanya> Consumir(Guid id, PeticioConsum p)
     {

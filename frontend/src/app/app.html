@@ -1,0 +1,7 @@
+<h1>Campanyes</h1>
+
+@for (c of campanyes(); track c.id) {
+  <p>{{ c.nom }} | {{ c.estat }} | {{ c.pressupostConsumit }} / {{ c.pressupostTotal }} €</p>
+} @empty {
+  <p>No hi ha campanyes.</p>
+}

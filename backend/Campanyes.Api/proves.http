@@ -1,0 +1,25 @@
+# @name crear
+POST http://localhost:5080/campaigns
+Content-Type: application/json
+
+{
+  "nom": "Campanya de prova",
+  "pressupostTotal": 100,
+  "dataInici": "2026-12-01T00:00:00Z",
+  "dataFi": "2027-12-31T23:59:59Z"
+}
+
+###
+PATCH http://localhost:5080/campaigns/{{crear.response.body.id}}/status
+Content-Type: application/json
+
+{ "estat": "ACTIVA" }
+
+###
+POST http://localhost:5080/campaigns/{{crear.response.body.id}}/consume
+Content-Type: application/json
+
+{ "import": 100 }
+
+###
+GET http://localhost:5080/campaigns
