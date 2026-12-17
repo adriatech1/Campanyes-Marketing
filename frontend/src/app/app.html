@@ -1,7 +1,39 @@
 <h1>Campanyes</h1>
 
+<input #nom placeholder="Nom" />
+<input #pressupost type="number" placeholder="Pressupost" />
+<label>Inici <input #inici type="datetime-local" /></label>
+<label>Fi <input #fi type="datetime-local" /></label>
+<button (click)="crear(nom.value, pressupost.value, inici.value, fi.value)">Crear</button>
+
+@if (error()) {
+  <p style="color: red">{{ error() }}</p>
+}
+
+<p>
+  Filtrar:
+  <select #filtre (change)="filtrar(filtre.value)">
+    <option value="">Totes</option>
+    <option value="ESBORRANY">Esborrany</option>
+    <option value="ACTIVA">Activa</option>
+    <option value="PAUSADA">Pausada</option>
+    <option value="FINALITZADA">Finalitzada</option>
+  </select>
+</p>
+
 @for (c of campanyes(); track c.id) {
-  <p>{{ c.nom }} | {{ c.estat }} | {{ c.pressupostConsumit }} / {{ c.pressupostTotal }} €</p>
+  <p>
+    {{ c.nom }} | {{ c.estat }} | {{ c.pressupostConsumit }} / {{ c.pressupostTotal }} €
+
+    @if (c.estat === 'ESBORRANY' || c.estat === 'PAUSADA') {
+      <button (click)="canviarEstat(c.id, 'ACTIVA')">Activar</button>
+    }
+    @if (c.estat === 'ACTIVA') {
+      <button (click)="canviarEstat(c.id, 'PAUSADA')">Pausar</button>
+      <input #quantitat type="number" placeholder="Import" />
+      <button (click)="consumir(c.id, quantitat.value)">Consumir</button>
+    }
+  </p>
 } @empty {
   <p>No hi ha campanyes.</p>
 }

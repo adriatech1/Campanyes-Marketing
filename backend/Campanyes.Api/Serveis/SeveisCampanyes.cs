@@ -1,12 +1,21 @@
 using Campanyes.Api.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Campanyes.Api.Serveis;
 
 public class ServeiCampanyes
 {
-    private readonly List<Campanya> campanyes = new();
+    private readonly DbContextOptions<BaseDades> opcions;
+    private readonly object pany = new();
 
-    public Campanya Crear(string nom, decimal pressupost, DateTimeOffset inici, DateTimeOffset fi)    
+    public ServeiCampanyes(DbContextOptions<BaseDades> opcions)
+    {
+        this.opcions = opcions;
+        using var db = new BaseDades(opcions);
+        db.Database.EnsureCreated();
+    }
+
+    public Campanya Crear(string nom, decimal pressupost, DateTimeOffset inici, DateTimeOffset fi)
     {
         if (string.IsNullOrWhiteSpace(nom) || nom.Trim().Length < 3)
             throw new ArgumentException("El nom ha de tenir mínim 3 caràcters.");
@@ -15,22 +24,21 @@ public class ServeiCampanyes
         if (fi <= inici)
             throw new ArgumentException("La data de fi ha de ser posterior a la d'inici.");
 
-        var campanya = new Campanya
-        {
-            Nom = nom.Trim(),
-            PressupostTotal = pressupost,
-            DataInici = inici,
-            DataFi = fi
-        };
+        var campanya = new Campanya { Nom = nom.Trim(), PressupostTotal = pressupost, DataInici = inici, DataFi = fi };
 
-        lock (campanyes) campanyes.Add(campanya);
+        lock (pany)
+        {
+            using var db = new BaseDades(opcions);
+            db.Campanyes.Add(campanya);
+            db.SaveChanges();
+        }
         return campanya;
     }
 
     public List<Campanya> Llistar(EstatCampanya? estat)
     {
-        lock (campanyes)
-            return campanyes.Where(c => estat == null || c.Estat == estat).ToList();
+        using var db = new BaseDades(opcions);
+        return db.Campanyes.Where(c => estat == null || c.Estat == estat).ToList();
     }
 
     public Campanya CanviarEstat(Guid id, EstatCampanya nouEstat)
@@ -38,9 +46,10 @@ public class ServeiCampanyes
         if (nouEstat != EstatCampanya.ACTIVA && nouEstat != EstatCampanya.PAUSADA)
             throw new ArgumentException("Només es pot canviar a ACTIVA o PAUSADA.");
 
-        lock (campanyes)
+        lock (pany)
         {
-            var campanya = campanyes.FirstOrDefault(c => c.Id == id)
+            using var db = new BaseDades(opcions);
+            var campanya = db.Campanyes.Find(id)
                 ?? throw new KeyNotFoundException("La campanya no existeix.");
 
             if (campanya.Estat == EstatCampanya.FINALITZADA)
@@ -57,18 +66,20 @@ public class ServeiCampanyes
                 throw new InvalidOperationException("Només es pot pausar una campanya activa.");
 
             campanya.Estat = nouEstat;
+            db.SaveChanges();
             return campanya;
         }
     }
 
-     public Campanya Consumir(Guid id, decimal import)
+    public Campanya Consumir(Guid id, decimal import)
     {
         if (import <= 0)
             throw new ArgumentException("L'import ha de ser més gran que 0.");
 
-        lock (campanyes)
+        lock (pany)
         {
-            var campanya = campanyes.FirstOrDefault(c => c.Id == id)
+            using var db = new BaseDades(opcions);
+            var campanya = db.Campanyes.Find(id)
                 ?? throw new KeyNotFoundException("La campanya no existeix.");
 
             if (campanya.Estat != EstatCampanya.ACTIVA)
@@ -82,10 +93,10 @@ public class ServeiCampanyes
                 throw new InvalidOperationException("L'import supera el pressupost disponible.");
 
             campanya.PressupostConsumit += import;
-
             if (campanya.PressupostConsumit == campanya.PressupostTotal)
                 campanya.Estat = EstatCampanya.FINALITZADA;
 
+            db.SaveChanges();
             return campanya;
         }
     }
