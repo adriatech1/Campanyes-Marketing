@@ -10,7 +10,7 @@ Guia completa per a un ordinador nou, des de la descàrrega fins a tenir l'aplic
 
 | Eina | Versió | Descàrrega | Comprovació |
 |---|---|---|---|
-| .NET SDK | 10 | https://dotnet.microsoft.com/es-es/download | ` Descarregar la versió 10 dotnet --version` |
+| .NET SDK | 10 | https://dotnet.microsoft.com/download/dotnet/10.0 | `dotnet --version` |
 | Node.js (inclou npm) | 22.22.3+ o 24.15+ | https://nodejs.org | `node --version` |
 | Git (opcional) | Qualsevol | https://git-scm.com/downloads | `git --version` |
 
@@ -83,13 +83,48 @@ Està llest quan apareix `http://localhost:4200`. **No tanquis aquesta terminal.
 
 ### Endpoints
 
-| Mètode | Ruta | Descripció | Exemple de cos |
-|---|---|---|---|
-| `POST` | `/campaigns` | Crea una campanya en estat `ESBORRANY` | `{ "nom": "Campanya Estiu 2027", "pressupostTotal": 1500, "dataInici": "2027-06-01T00:00:00Z", "dataFi": "2027-08-31T23:59:59Z" }` |
-| `GET` | `/campaigns` | Llista totes les campanyes | |
-| `GET` | `/campaigns?estat=ACTIVA` | Llista les campanyes filtrades per estat | |
-| `PATCH` | `/campaigns/{id}/status` | Activa o pausa una campanya | `{ "estat": "ACTIVA" }` |
-| `POST` | `/campaigns/{id}/consume` | Registra un consum de pressupost | `{ "import": 25.50 }` |
+L'API exposa 4 endpoints, tots a `CampanyesController`, que delega les regles de negoci a `ServeiCampanyes`.
+
+#### 1. Crear una campanya: `POST /campaigns`
+
+```json
+{
+  "nom": "Campanya Estiu 2027",
+  "pressupostTotal": 1500,
+  "dataInici": "2027-06-01T00:00:00Z",
+  "dataFi": "2027-08-31T23:59:59Z"
+}
+```
+
+- **Controla:** nom de mínim 3 caràcters, pressupost més gran que 0 i data de fi posterior a la d'inici.
+- **Resultat:** `201 Created` amb la campanya en estat `ESBORRANY` i consum 0.
+- **Errors:** `400` si alguna dada no és vàlida.
+
+#### 2. Llistar campanyes: `GET /campaigns`
+
+- **Paràmetre opcional:** `estat` (`ESBORRANY`, `ACTIVA`, `PAUSADA` o `FINALITZADA`). Exemple: `/campaigns?estat=ACTIVA`.
+- **Resultat:** `200 OK` amb la llista de campanyes, o `[]` si no n'hi ha cap.
+- **Errors:** `400` si l'estat no és vàlid.
+
+#### 3. Canviar l'estat: `PATCH /campaigns/{id}/status`
+
+```json
+{ "estat": "ACTIVA" }
+```
+
+- **Controla:** només accepta `ACTIVA` o `PAUSADA`; una campanya `FINALITZADA` no canvia; no s'activa si ha caducat o no té pressupost; només es pausa si està activa.
+- **Resultat:** `200 OK` amb la campanya actualitzada.
+- **Errors:** `400` estat no permès, `404` la campanya no existeix, `409` transició no permesa.
+
+#### 4. Consumir pressupost: `POST /campaigns/{id}/consume`
+
+```json
+{ "import": 25.50 }
+```
+
+- **Controla:** import més gran que 0, campanya `ACTIVA`, data actual dins del període de vigència i import no superior al pressupost disponible.
+- **Resultat:** `200 OK` amb la campanya actualitzada. Si el consum iguala el pressupost total, passa automàticament a `FINALITZADA`.
+- **Errors:** `400` import invàlid, `404` la campanya no existeix, `409` campanya no activa, fora de dates o pressupost superat.
 
 ## 🧪 Com executar els tests
 
@@ -172,19 +207,24 @@ npm test -- --watch=false
 
 ## 💬 Prompts utilitzats
 
-S'ha utilitzat Claude com a assistent durant tot el desenvolupament, treballant de forma iterativa: planificació, implementació pas a pas, resolució d'errors i comprensió del codi generat. Alguns prompts representatius, tal com es van escriure:
+S'ha utilitzat Claude com a assistent durant el desenvolupament. Els prompts originals eren curts i conversacionals, en català i castellà; aquí es recullen les consultes tècniques més rellevants, reformulades per donar-los context.
 
-| Objectiu | Prompt |
+Prompt de contextualització: 
+1 - "Vull que siguis i treballis com a especialista en desenvolupament de softare"
+2 - "A partir d'ara, i durant tot aquest projecte, aplica aquestes dues regles:
+MEMÒRIA DEL PROJECTE: cada vegada que generis i analitzis codi desa-ho a la memòria d'AQUEST PROJECTE, no només en aquesta conversa. Així, si obro una altra conversa dins del projecte, ja tindràs tota la informació.
+AUTOREVISIÓ: abans de lliurar-me qualsevol resultat, revisa un per un tots els requisits que t'he demanat (quantitat d'elements, extensió, estructura, format i estil). Si alguna cosa no es compleix, corregeix-ho abans de respondre'm."
+3 - "Et paso el context d'una petició del nostre equip de màrqueting: L'equip de màrqueting necessita una API REST per crear, activar i monitoritzar campanyes publicitàries. Cada campanya té un pressupost màxim i un període de validesa. A mesura que la campanya genera interaccions (clics o conversions), el pressupost es va consumint fins que s'esgota o la campanya caduca. Encara no vull que executis ni generis res, simplement enten bé el context i llavors anem pas a pas."
+
+
+| Àrea | Prompt (reformulat) |
 |---|---|
-| Planificació | "hola tengo que hacer esto dame el paso a paso" (amb l'enunciat adjunt) |
-| Metodologia | "mejor vamos paso a paso" |
-| Convencions | "vull el nom de les clases i tot en catala" |
-| Comprensió del codi | "que fa aixo? lock (campanyes) campanyes.Add(campanya);" |
-| Qüestionar una decisió | "que fa aixo? public record PeticioEstat(EstatCampanya Estat);" i a continuació "cal?" |
-| Persistència | "i sql lite?" |
-| Interfície | "fes millor el formulari que es molt lleig" |
-| Revisió de la UI | "el consum surt 121 /123 euros no hauria de ser euros a les dues bandes?" |
-| Verificació de requisits | "es fa aixi? Requisit: Ha de permetre filtrar opcionalment per estat mitjançant query params" |
-| Testing | "es fan aixi els tests unitaris?" |
-
-Els errors de compilació es van resoldre compartint la sortida del terminal amb l'assistent i aplicant les correccions de manera incremental.
+| Concurrència | "Al servei s'utilitza `lock (campanyes) campanyes.Add(campanya);`. Explica'm quin problema resol el `lock` quan arriben peticions simultànies." |
+| Disseny de l'API | "Per al `PATCH` s'ha definit `record PeticioEstat(EstatCampanya Estat)`. És necessari aquest DTO per respectar el contracte `{ \"estat\": \"ACTIVA\" }` de l'enunciat?" |
+| Persistència | "Les campanyes es guarden en una `List` en memòria i es perden en reiniciar l'API. Valora passar-ho a SQLite i què implicaria." |
+| Regles de negoci | "En quines condicions ha de passar una campanya a `FINALITZADA`? Revisa què fa la implementació actual." |
+| Compliment de requisits | "L'enunciat exigeix filtrar opcionalment per estat amb query params (`GET /campaigns?estat=ACTIVA`). Verifica que controlador, servei i frontend ho compleixen." |
+| Testing | "Necessito tests executables dins del projecte que cobreixin les regles de negoci. Explica'm també si, fent servir SQLite, es poden considerar unitaris." |
+| Control de versions | "Vull versionar la integració amb SQLite. Què s'ha de pujar al repositori i què s'ha d'excloure?" |
+| UX | "El pressupost es mostra com `121 / 123 €`. Per evitar ambigüitat, l'import consumit i el total haurien de portar tots dos la unitat." |
+| Entorn net | "Revisa el repositori assumint que l'avaluador el clonarà en un ordinador nou: dependències, ports, tests i documentació." |
